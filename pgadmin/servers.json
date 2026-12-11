@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Producción Textil (Docker)",
+      "Group": "Taller",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "produccion_textil",
+      "Username": "textil_admin",
+      "SSLMode": "prefer"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+# Sistema de Producción Textil - PostgreSQL + pgAdmin
+# Funciona igual en Windows, macOS y Linux (Docker Desktop o Docker Engine).
+#
+#   docker compose up -d        -> levanta la base de datos y pgAdmin
+#   docker compose down         -> detiene (los datos se conservan)
+#   docker compose down -v      -> detiene y BORRA los datos (reinicializa)
+
+name: textil-produccion
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: textil_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-produccion_textil}
+      POSTGRES_USER: ${POSTGRES_USER:-textil_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-textil_2026}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+      TZ: America/Bogota
+      PGTZ: America/Bogota
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Los .sql de esta carpeta se ejecutan en orden alfabético solo la
+      # primera vez (cuando el volumen pgdata está vacío).
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      # Carpeta con los ejercicios del taller, disponible dentro del contenedor
+      - ./sql:/sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: textil_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@textil.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin_2026}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  pgadmin_data:

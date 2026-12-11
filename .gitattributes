@@ -1,0 +1,7 @@
+# Fuerza saltos de línea LF para que los scripts funcionen igual en Windows, macOS y Linux
+* text=auto eol=lf
+*.sql text eol=lf
+*.sh  text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.md  text eol=lf

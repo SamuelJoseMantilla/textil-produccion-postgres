@@ -19,3 +19,24 @@ docker compose exec postgres psql -U textil_admin -d produccion_textil -f /sql/0
 ```
 
 Estos archivos **no** se ejecutan automáticamente al crear la base de datos. Solo se cargan de forma automática los archivos de `db/init/`.
+
+## Consultas intermedias, avanzadas y vistas (secciones 2, 3 y 4)
+
+Cada archivo trae en su encabezado el enunciado, una explicación breve y el resultado esperado con los datos de prueba (`Prueba:`).
+
+- **Parámetros:** los ejercicios que piden «una cantidad indicada», «un período indicado», etc. tienen un CTE `parametros` al inicio. Cambie los valores ahí; funciona igual en psql y en pgAdmin.
+- **Fechas:** los intervalos incluyen ambos límites (`>= desde AND < hasta + 1`), así se cubre todo el último día aunque la columna tenga hora.
+- **Orden de las vistas:** `04_vistas/07` y `04_vistas/08` usan las vistas de `05` y `06`, así que ejecute la carpeta en orden. La `07` termina en `ROLLBACK`, por lo que la inspección de prueba no queda guardada.
+- **3.22** usa `CURRENT_DATE`, así que su resultado cambia según el día.
+
+Ejecutar una carpeta completa:
+
+```bash
+# Linux / macOS
+for f in sql/04_vistas/*.sql; do docker compose exec -T postgres psql -U textil_admin -d produccion_textil -f "/$f"; done
+```
+
+```powershell
+# Windows (PowerShell)
+Get-ChildItem sql/04_vistas/*.sql | ForEach-Object { docker compose exec -T postgres psql -U textil_admin -d produccion_textil -f "/sql/04_vistas/$($_.Name)" }
+```
